@@ -13,7 +13,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 COPY requirements.txt ./
+COPY antiscam/ ./antiscam/
 RUN python -m pip install --upgrade pip && pip install -r requirements.txt
+RUN python antiscam/train.py
 
 COPY . ./
 COPY --from=frontend /src/fakeaccountapp/static/react/ ./fakeaccountapp/static/react/

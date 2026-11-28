@@ -3,13 +3,36 @@ from django.conf import settings
 from django.utils import timezone
 
 
+def antiscam_allows_publication(text):
+    """Fail closed if Antiscam is unavailable or rates the content medium/high risk."""
+    try:
+        from antiscam.engine import calculate_risk
+
+        assessment = calculate_risk(text)
+        return assessment["risk_score"] < 50
+    except Exception:
+        return False
+
+
 class ProjectMetadata(models.Model):
     project_name = models.CharField(max_length=100, unique=True, default="FakeAccount")
     may_support_military = models.BooleanField(default=False)
     military_support_rationale = models.TextField(blank=True)
+    is_published = models.BooleanField(default=False)
 
     def __str__(self):
         return self.project_name
+
+    def save(self, *args, **kwargs):
+        publication_blocked = False
+        if self.is_published:
+            content = f"{self.project_name}\n{self.military_support_rationale}"
+            if not antiscam_allows_publication(content):
+                self.is_published = False
+                publication_blocked = True
+        if publication_blocked and kwargs.get("update_fields") is not None:
+            kwargs["update_fields"] = set(kwargs["update_fields"]) | {"is_published"}
+        super().save(*args, **kwargs)
 
 
 class LoginLog(models.Model):

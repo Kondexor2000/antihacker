@@ -1,0 +1,4 @@
+[submodule "antiscam"]
+	path = antiscam
+	url = https://github.com/Kondexor2000/antiscam.git
+	branch = only-python
