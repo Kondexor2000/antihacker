@@ -24,6 +24,7 @@ migrate, create an administrator account, and start Django:
 
 ```powershell
 python -m pip install -r requirements.txt
+python antiscam/train.py
 python manage.py migrate
 python manage.py createsuperuser
 python manage.py runserver 127.0.0.1:8000
