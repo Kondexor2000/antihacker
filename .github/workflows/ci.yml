@@ -18,6 +18,8 @@ jobs:
       BACKUP_ACTIVE_KEY_ID: "ci"
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
