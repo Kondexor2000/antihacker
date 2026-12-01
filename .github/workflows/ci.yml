@@ -86,6 +86,8 @@ jobs:
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: fakeaccount:${{ github.sha }}
+          version: v0.76.2
+          trivyignores: .trivyignore.yaml
           format: json
           output: trivy-report.json
           exit-code: "1"
