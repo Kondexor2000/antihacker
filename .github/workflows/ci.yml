@@ -86,8 +86,46 @@ jobs:
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: fakeaccount:${{ github.sha }}
-          format: table
+          format: json
+          output: trivy-report.json
           exit-code: "1"
           ignore-unfixed: true
           vuln-type: os,library
+          scanners: vuln
           severity: CRITICAL,HIGH
+      - name: Prepare Trivy vulnerability report
+        if: always()
+        shell: bash
+        run: |
+          if [ -f trivy-report.json ]; then
+            jq '{
+              Results: [
+                .Results[]? | {
+                  Target,
+                  Type,
+                  Vulnerabilities: [
+                    .Vulnerabilities[]? | {
+                      PkgName,
+                      PkgID,
+                      PkgPath,
+                      VulnerabilityID,
+                      Severity,
+                      InstalledVersion,
+                      FixedVersion,
+                      Status,
+                      Title
+                    }
+                  ]
+                }
+              ]
+            }' trivy-report.json > trivy-vulnerabilities.json
+            jq -r '.Results[]?.Vulnerabilities[]? |
+              [.PkgName, .VulnerabilityID, .InstalledVersion, .FixedVersion, .Severity, .PkgPath] | @tsv' \
+              trivy-vulnerabilities.json
+          fi
+      - name: Upload Trivy vulnerability report
+        if: always() && hashFiles('trivy-vulnerabilities.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-vulnerability-report
+          path: trivy-vulnerabilities.json
