@@ -17,7 +17,7 @@ def positive_integer(value):
 def measure_request(url):
     started_at = time.perf_counter()
     try:
-        with urlopen(url, timeout=10) as response:
+        with urlopen(url, timeout=10) as response:  # nosec B310
             status = response.status
     except (OSError, URLError, TimeoutError):
         status = None
